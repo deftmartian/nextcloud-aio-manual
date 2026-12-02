@@ -523,7 +523,9 @@ services:
   #     - /dev/dri:/dev/dri
   nextcloud-aio-memories-transcoder:
     container_name: nextcloud-aio-memories-transcoder
-    image: radialapps/go-vod:latest@sha256:935c4e4f4e889cd47d5e1b15d42920762d5fc0657343f613e08b6d75cba607ff
+    # go-vod 0.7.3 (pulsejet/memories commit 0b10c7ac), matching Memories 11.1.4's GOVOD_VER. The image has no version
+    # tags, only commit tags. Memories does not version-check an external transcoder, so keep this in step by hand.
+    image: radialapps/go-vod:0b10c7ac4bc398c4bb4a52c6181aa784e2bc418e@sha256:d562497bc88c383084786174e608e7b748fe926a14b5cdd9ce5ffc675cbfbbbb
     labels:
       - com.getarcaneapp.arcane.updater=false
     init: true

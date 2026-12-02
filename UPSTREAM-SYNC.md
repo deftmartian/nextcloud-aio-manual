@@ -6,6 +6,13 @@ preserves ipvlan networking, external reverse-proxy handling, Arcane labels,
 `TURN_DOMAIN` for a public TURN host other than `NC_DOMAIN`, and
 the memories transcoder customization.
 
+## 2026-12-02 - go-vod 0.7.3
+
+The go-vod pin was the image from Memories commit `d1b5609a` (2026-11-03), older than go-vod 0.7.0. Memories 11.1.2 expected 0.7.1 and 11.1.4 expects 0.7.3 (`GOVOD_VER` in `lib/Service/BinExt.php`). Memories checks the version only for its bundled binary; for an external transcoder it only tests reachability, so the mismatch never showed as an error.
+
+- go-vod is pinned to `radialapps/go-vod:0b10c7ac…@sha256:d562497b…`, the image built from Memories commit `0b10c7ac` ("bump to 0.7.3"). It brings the rotation fix ("drop display matrix when transposing manually") and the ffmpeg reconnect fix.
+- **Sync step from now on:** compare Memories' `GOVOD_VER` at the installed app version with the pinned go-vod image, and move the pin with it. The image publishes commit tags only, so map the commit to its digest on Docker Hub.
+
 ## 2026-12-01 - `nextcloud/all-in-one@6d3b1abfb59103b77f3b0366038001aae9d196fc`, images `20261119_161514`
 
 Source files reviewed:
