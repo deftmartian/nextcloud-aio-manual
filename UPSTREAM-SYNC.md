@@ -32,7 +32,7 @@ Behaviour changes in the images (nothing to adopt in compose; check after deploy
 
   The entrypoint deletes the setting on every start, so a hand-set value would not survive a restart either. A breakage needs a different fix.
 - Talk: signaling 2.2.0, and the Janus API is bound to `127.0.0.1` inside the container.
-- Apache: the Collabora conversion API is blocked publicly only when `THIS_IS_AIO=true`. Manual installs don't set it, so there is no change here.
+- Apache: the Collabora conversion API (`/cool/convert-to` and related paths, which have no authentication) is blocked only when `THIS_IS_AIO=true`. A manual install doesn't set it, and up to v15.1.1 Nextcloud reaches Collabora through the public domain, so **these endpoints stay reachable through the public name**. Planned fix at the v15.2.0 sync: upstream PR #8970 moves manual installs' WOPI and callback URLs to Apache's internal listener on port 23973, after which `THIS_IS_AIO=true` on the Apache service alone enables the block. Then check that an unauthenticated POST to `/cool/convert-to/pdf` on the public name returns 403.
 - `UPDATE_NEXTCLOUD_APPS` also accepts a weekday number, and `yes` still means Saturday. The lazy-objects upgrade workaround was removed.
 
 Not adopted:
