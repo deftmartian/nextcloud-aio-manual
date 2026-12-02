@@ -6,6 +6,40 @@ preserves ipvlan networking, external reverse-proxy handling, Arcane labels,
 `TURN_DOMAIN` for a public TURN host other than `NC_DOMAIN`, and
 the memories transcoder customization.
 
+## 2026-12-01 - `nextcloud/all-in-one@6d3b1abfb59103b77f3b0366038001aae9d196fc`, images `20261119_161514`
+
+Source files reviewed:
+
+- `manual-install/latest.yml`
+- `manual-install/sample.conf` (unchanged since `97ef10c`)
+- the upstream compare `97ef10c...6d3b1ab` (165 commits) for `Containers/{nextcloud,clamav,apache,talk,notify-push,imaginary,collabora}` and `php/containers.json`
+
+This is AIO v15.1.1: `6d3b1ab` is the `v15.1.1` tag, and `scripts/aio-release` resolved `:latest` to `20261119_161514`. It ships Nextcloud 35.0.3, a minor update from 35.0.2. v15.2.0 (2026-11-25) is a pre-release and was skipped.
+
+**Why now:** v15.0.2's entrypoint set `files_antivirus` `av_stream_max_length` to `2147483648` (2 GiB) while ClamAV's `StreamMaxLength` is `2000M` (`2097152000`). Files over 2000 MiB hit ClamAV's limit (`INSTREAM: Size limit reached, (requested: 8192, max: 0)`), and the background scanner retried them on every run. v15.1.1 sets `2097152000` on both sides. The entrypoint rewrites these keys on every start, so a value set by hand with `occ` does not survive a restart.
+
+Changes adopted:
+
+- Every `aio-*` image is pinned to `20261119_161514`. All 11 tags were checked on ghcr.io before the change. go-vod stays pinned by digest.
+- notify-push gets `tmpfs: /tmp`, and fulltextsearch gets `init: true`. Both were deferred in the 2026-11-12 sync "until a released image ships them", and v15.1.1 does.
+
+Behaviour changes in the images (nothing to adopt in compose; check after deploy):
+
+- The entrypoint now runs `occ config:system:delete allow_local_remote_servers` on every start instead of setting it to `true`. Nextcloud's HTTP client then refuses private and local addresses. Public names (the OIDC provider, the WOPI URL) still work. Check after deploy:
+  - Memories video playback (go-vod on the internal network);
+  - the Recognize ExApp through HaRP;
+  - Collabora, Talk and the Authentik login.
+
+  The entrypoint deletes the setting on every start, so a hand-set value would not survive a restart either. A breakage needs a different fix.
+- Talk: signaling 2.2.0, and the Janus API is bound to `127.0.0.1` inside the container.
+- Apache: the Collabora conversion API is blocked publicly only when `THIS_IS_AIO=true`. Manual installs don't set it, so there is no change here.
+- `UPDATE_NEXTCLOUD_APPS` also accepts a weekday number, and `yes` still means Saturday. The lazy-objects upgrade workaround was removed.
+
+Not adopted:
+
+- The notify-push CA mount, while `NEXTCLOUD_TRUSTED_CACERTS_DIR` is empty, for the reason given in the 2026-11-12 sync.
+- Every earlier non-adoption still applies.
+
 ## 2026-11-12 (later) - HaRP adopted from `97ef10c`, images `20261109_101109`
 
 Changes adopted:
