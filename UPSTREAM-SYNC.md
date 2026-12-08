@@ -6,6 +6,35 @@ preserves ipvlan networking, external reverse-proxy handling, Arcane labels,
 `TURN_DOMAIN` for a public TURN host other than `NC_DOMAIN`, and
 the memories transcoder customization.
 
+## 2026-12-08 - `nextcloud/all-in-one@a13b5efbbe73325cc5a0a874910b93e080b28d5f`, images `20261202_125732`
+
+Source files reviewed:
+
+- `manual-install/latest.yml`
+- `manual-install/sample.conf`
+- the upstream compare `6d3b1ab...a13b5ef` (120 commits) for `Containers/{apache,nextcloud,collabora,postgresql,talk,clamav,imaginary,notify-push,redis}`
+
+This is AIO v15.2.0 (`a13b5ef` is the `v15.2.0` tag, published stable on 2026-11-25; `scripts/aio-release` resolved `:latest` to `20261202_125732`). It stays on Nextcloud 35.0.3.
+
+Changes adopted:
+
+- Every `aio-*` image is pinned to `20261202_125732`. All 11 tags were verified on ghcr.io before the change. `go-vod` stays pinned by digest at 0.7.3.
+- Nextcloud gets `COLLABORA_WOPI_URL=http://nextcloud-aio-apache:23973` and `COLLABORA_WOPI_CALLBACK_URL=http://nextcloud-aio-apache:23973` (upstream PR #8970). Collabora's `aliasgroup1` already pointed at `http://nextcloud-aio-apache:23973`.
+- Apache gets `THIS_IS_AIO=true` (Apache service only — never on Nextcloud, where it enables the mastercontainer-dependent `nextcloud-aio` app and FPM client restrictions). With Nextcloud now calling Collabora over Apache's internal `:23973` listener, this activates Apache's built-in 403 block on Collabora's six unauthenticated conversion endpoints (`/cool/convert-to*`, `/cool/extract-link-targets*`, `/cool/extract-document-structure*`, `/cool/transform-document-structure*`, `/cool/get-thumbnail*`, `/cool/render-search-result*`) on the public listener.
+- Added the generic post-update 403 check and the port `23973` firewall note to `README.md`.
+- Talk gets `TALK_MAX_STREAM_BITRATE` and `TALK_MAX_SCREEN_BITRATE` (with matching `.env.example` defaults; `Containers/talk/start.sh` falls back to `1048576` / `2097152` when unset).
+
+Behaviour changes in the images (nothing to adopt in compose; check after deploy):
+
+- Nextcloud entrypoint derives `trusted_proxies 10` from the default-route interface CIDR (upstream PR #8960; matches `nextcloud-internal`).
+- PostgreSQL updates from 18.6 to 18.7 and rejects superuser logins over TCP (upstream PR #9006; local socket access and the non-superuser `nextcloud` role are unaffected).
+- Talk stops configuring Janus to use the local TURN server (external TURN setups are unaffected).
+
+Not adopted:
+
+- `networks.default.name: nextcloud-aio`: this stack intentionally keeps `nextcloud-internal` (bridge) and `vlan${VLAN_TAG}_nextcloud` (ipvlan).
+- Every earlier non-adoption still applies.
+
 ## 2026-12-02 - go-vod 0.7.3
 
 The go-vod pin was the image from Memories commit `d1b5609a` (2026-11-03), older than go-vod 0.7.0. Memories 11.1.2 expected 0.7.1 and 11.1.4 expects 0.7.3 (`GOVOD_VER` in `lib/Service/BinExt.php`). Memories checks the version only for its bundled binary; for an external transcoder it only tests reachability, so the mismatch never showed as an error.
