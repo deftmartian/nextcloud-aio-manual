@@ -49,10 +49,12 @@ Every AIO image is pinned to one dated release tag (`YYYYMMDD_HHMMSS`), the same
    docker compose up -d
    ```
 
-7. Confirm that the containers are healthy and Nextcloud completed its startup:
+7. Confirm that the containers are healthy, Nextcloud completed its startup, and Collabora's unauthenticated conversion API is blocked on the public domain:
    ```bash
    docker compose ps
    docker compose exec --user www-data nextcloud-aio-nextcloud php occ status
+   # Should return HTTP 403 (verifies Apache's THIS_IS_AIO=true block did not fail open)
+   curl -s -o /dev/null -w '%{http_code}\n' -X POST -F 'data=test' "https://${NC_DOMAIN}/cool/convert-to/pdf"
    ```
 
 ### What NOT to do
@@ -110,3 +112,4 @@ docker compose exec nextcloud-aio-nextcloud php occ config:system:set memories.v
 
 - Forward `TALK_PORT` (3478) TCP+UDP to `192.168.<VLAN_TAG>.11`
 - Reverse proxy targets `http://192.168.<VLAN_TAG>.10:<APACHE_PORT>`
+- Do not expose port `23973` on `192.168.<VLAN_TAG>.10`; Apache binds its internal Collabora listener on all interfaces, so direct access from outside the container bridge bypasses the conversion API block
