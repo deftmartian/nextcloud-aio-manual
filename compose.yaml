@@ -484,7 +484,9 @@ services:
   # HaRP: AppAPI's proxy for ExApps (for example recognize_backend). It holds the
   # Docker socket and creates ExApp containers on nextcloud-internal, so a
   # Nextcloud admin account can start containers on this host. Register it once:
-  #   docker compose exec nextcloud-aio-nextcloud sh -c 'php occ app_api:daemon:register harp_aio "HaRP AIO" docker-install http nextcloud-aio-harp:8780 "https://$NC_DOMAIN" --net nextcloud-internal --harp --harp_frp_address nextcloud-aio-harp:8782 --harp_shared_key "$HP_SHARED_KEY" --compute_device cuda --set-default'
+  #   docker compose exec nextcloud-aio-nextcloud sh -c 'php occ app_api:daemon:register harp_aio "HaRP AIO" docker-install http nextcloud-aio-harp:8780 "https://$NC_DOMAIN" --net nextcloud-internal --harp --harp_frp_address nextcloud-aio-harp:8782 --harp_shared_key "$HP_SHARED_KEY" --compute_device cpu --set-default'
+  # cpu, not cuda: on the GPU, recognize_backend keeps 1.7 GB after its first photo and the
+  # Open WebUI model then runs at 7 tokens/s instead of 49.
   nextcloud-aio-harp:
     container_name: nextcloud-aio-harp
     image: ghcr.io/nextcloud-releases/aio-harp:20261202_125732
