@@ -84,7 +84,7 @@ Changes adopted:
   `nextcloud-internal` with a container name and the Arcane label, and the
   Docker socket mounted from `/var/run/docker.sock` instead of
   `${WATCHTOWER_DOCKER_SOCKET_PATH}`. This supports Recognize 13's
-  `recognize_backend` ExApp on the GPU.
+  `recognize_backend` ExApp, on the CPU since 2026-12-22.
 - `HP_EXAPP_BIND_MOUNTS_ENFORCE_ALL=true`, from upstream `main` (not in the
   v15.0.2 file). The v15.0.2 HaRP image already supports it.
 - Apache's optional `depends_on` HaRP, Nextcloud's `HARP_ENABLED` and
