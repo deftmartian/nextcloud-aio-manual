@@ -19,7 +19,7 @@ services:
       nextcloud-aio-harp:
         condition: service_started
         required: false
-    image: ghcr.io/nextcloud-releases/aio-apache:20261202_125732
+    image: ghcr.io/nextcloud-releases/aio-apache:20261218_164617
     labels:
       - com.getarcaneapp.arcane.updater=false
     user: "33"
@@ -64,6 +64,8 @@ services:
       - /home/www-data
     cap_drop:
       - NET_RAW
+    security_opt:
+      - no-new-privileges=true
     networks:
       vlan:
         ipv4_address: 192.168.${VLAN_TAG}.10
@@ -74,7 +76,7 @@ services:
 
   nextcloud-aio-database:
     container_name: nextcloud-aio-database
-    image: ghcr.io/nextcloud-releases/aio-postgresql:20261202_125732
+    image: ghcr.io/nextcloud-releases/aio-postgresql:20261218_164617
     labels:
       - com.getarcaneapp.arcane.updater=false
     user: "999"
@@ -107,6 +109,8 @@ services:
       - /var/run/postgresql
     cap_drop:
       - NET_RAW
+    security_opt:
+      - no-new-privileges=true
     networks:
       - nextcloud-internal
 
@@ -128,7 +132,7 @@ services:
       nextcloud-aio-imaginary:
         condition: service_started
         required: false
-    image: ghcr.io/nextcloud-releases/aio-nextcloud:20261202_125732
+    image: ghcr.io/nextcloud-releases/aio-nextcloud:20261218_164617
     labels:
       - com.getarcaneapp.arcane.updater=false
     init: true
@@ -215,12 +219,14 @@ services:
     shm_size: 134217728
     cap_drop:
       - NET_RAW
+    security_opt:
+      - no-new-privileges=true
     networks:
       - nextcloud-internal
 
   nextcloud-aio-notify-push:
     container_name: nextcloud-aio-notify-push
-    image: ghcr.io/nextcloud-releases/aio-notify-push:20261202_125732
+    image: ghcr.io/nextcloud-releases/aio-notify-push:20261218_164617
     labels:
       - com.getarcaneapp.arcane.updater=false
     user: "33"
@@ -246,12 +252,14 @@ services:
       - /tmp
     cap_drop:
       - NET_RAW
+    security_opt:
+      - no-new-privileges=true
     networks:
       - nextcloud-internal
 
   nextcloud-aio-redis:
     container_name: nextcloud-aio-redis
-    image: ghcr.io/nextcloud-releases/aio-redis:20261202_125732
+    image: ghcr.io/nextcloud-releases/aio-redis:20261218_164617
     labels:
       - com.getarcaneapp.arcane.updater=false
     user: "999"
@@ -275,6 +283,8 @@ services:
     read_only: true
     cap_drop:
       - NET_RAW
+    security_opt:
+      - no-new-privileges=true
     networks:
       - nextcloud-internal
 
@@ -283,7 +293,7 @@ services:
   nextcloud-aio-collabora:
     container_name: nextcloud-aio-collabora
     command: ${ADDITIONAL_COLLABORA_OPTIONS}
-    image: ghcr.io/nextcloud-releases/aio-collabora:20261202_125732
+    image: ghcr.io/nextcloud-releases/aio-collabora:20261218_164617
     labels:
       - com.getarcaneapp.arcane.updater=false
     init: true
@@ -324,7 +334,7 @@ services:
 
   nextcloud-aio-talk:
     container_name: nextcloud-aio-talk
-    image: ghcr.io/nextcloud-releases/aio-talk:20261202_125732
+    image: ghcr.io/nextcloud-releases/aio-talk:20261218_164617
     labels:
       - com.getarcaneapp.arcane.updater=false
     user: "1000"
@@ -364,6 +374,8 @@ services:
       - /tmp
     cap_drop:
       - NET_RAW
+    security_opt:
+      - no-new-privileges=true
     networks:
       vlan:
         ipv4_address: 192.168.${VLAN_TAG}.11
@@ -374,7 +386,7 @@ services:
 
   nextcloud-aio-clamav:
     container_name: nextcloud-aio-clamav
-    image: ghcr.io/nextcloud-releases/aio-clamav:20261202_125732
+    image: ghcr.io/nextcloud-releases/aio-clamav:20261218_164617
     labels:
       - com.getarcaneapp.arcane.updater=false
     user: "100"
@@ -402,12 +414,14 @@ services:
       - /var/log/clamav
     cap_drop:
       - NET_RAW
+    security_opt:
+      - no-new-privileges=true
     networks:
       - nextcloud-internal
 
   nextcloud-aio-imaginary:
     container_name: nextcloud-aio-imaginary
-    image: ghcr.io/nextcloud-releases/aio-imaginary:20261202_125732
+    image: ghcr.io/nextcloud-releases/aio-imaginary:20261218_164617
     labels:
       - com.getarcaneapp.arcane.updater=false
     user: "65534"
@@ -430,6 +444,8 @@ services:
       - SYS_NICE
     cap_drop:
       - NET_RAW
+    security_opt:
+      - no-new-privileges=true
     read_only: true
     tmpfs:
       - /tmp
@@ -438,7 +454,7 @@ services:
 
   nextcloud-aio-fulltextsearch:
     container_name: nextcloud-aio-fulltextsearch
-    image: ghcr.io/nextcloud-releases/aio-fulltextsearch:20261202_125732
+    image: ghcr.io/nextcloud-releases/aio-fulltextsearch:20261218_164617
     labels:
       - com.getarcaneapp.arcane.updater=false
     init: true
@@ -472,6 +488,8 @@ services:
     restart: unless-stopped
     cap_drop:
       - NET_RAW
+    security_opt:
+      - no-new-privileges=true
     networks:
       - nextcloud-internal
 
@@ -489,7 +507,7 @@ services:
   # Open WebUI model then runs at 7 tokens/s instead of 49.
   nextcloud-aio-harp:
     container_name: nextcloud-aio-harp
-    image: ghcr.io/nextcloud-releases/aio-harp:20261202_125732
+    image: ghcr.io/nextcloud-releases/aio-harp:20261218_164617
     labels:
       - com.getarcaneapp.arcane.updater=false
     init: true

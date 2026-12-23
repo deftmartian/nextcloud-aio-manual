@@ -6,6 +6,31 @@ preserves ipvlan networking, external reverse-proxy handling, Arcane labels,
 `TURN_DOMAIN` for a public TURN host other than `NC_DOMAIN`, and
 the memories transcoder customization.
 
+## 2026-12-22 - `nextcloud/all-in-one@dc015b08c568ca8d4adf145d3b2c11e51c99983a`, images `20261218_164617`
+
+Source files reviewed:
+
+- `manual-install/latest.yml`
+- `manual-install/sample.conf` (unchanged since v15.2.0)
+- the upstream compare `v15.2.0...v15.3.2` (136 commits) for `Containers/{nextcloud,talk,collabora,clamav,fulltextsearch,imaginary,notify-push}`
+
+This is AIO v15.3.2 (stable, 2026-12-18). It updates Nextcloud from 35.0.3 to 35.0.4 and carries a security fix for the Nextcloud Office (Collabora) container, so it was adopted ahead of the usual wait. `scripts/aio-release` resolved `:latest` to `20261218_164617`, built from `5cb4bbf`; the tag's one later commit changes only a test file. v15.4.0 is a pre-release and was skipped.
+
+Changes adopted:
+
+- Every `aio-*` image is pinned to `20261218_164617`.
+- `security_opt: no-new-privileges=true` on every service that has it upstream.
+
+Behaviour changes in the images (nothing to adopt in compose; check after deploy):
+
+- Collabora moves from 26.04.6.2.1 to 26.04.7.1.1.
+- Talk builds Janus 1.4.7 from source, with its configuration under `/usr/local/etc/janus`.
+- The Nextcloud entrypoint no longer disables `user_oidc` during an update, because that could delete data that appears to belong to no user (nextcloud/server#67161).
+
+Not adopted:
+
+- Every earlier non-adoption still applies.
+
 ## 2026-12-08 - `nextcloud/all-in-one@a13b5efbbe73325cc5a0a874910b93e080b28d5f`, images `20261202_125732`
 
 Source files reviewed:
