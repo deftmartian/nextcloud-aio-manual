@@ -3,8 +3,13 @@
 This file records the exact `nextcloud/all-in-one` upstream commit used when
 manually syncing this customized stack. The local compose file intentionally
 preserves ipvlan networking, external reverse-proxy handling, Arcane labels,
-`TURN_DOMAIN` for a public TURN host other than `NC_DOMAIN`, and
-the memories transcoder customization.
+`TURN_DOMAIN` for a public TURN host other than `NC_DOMAIN`,
+a 10-minute healthcheck `start_period` on Nextcloud, and the memories
+transcoder customization.
+
+## 2026-12-23 - Nextcloud healthcheck start period
+
+Local deviation, to keep at every sync: `nextcloud-aio-nextcloud` has `healthcheck.start_period: 10m` (upstream: `0s`). Slow starts and upgrades then don't count as failures. `start_interval: 5s` still marks it healthy as soon as it is ready.
 
 ## 2026-12-22 - `nextcloud/all-in-one@dc015b08c568ca8d4adf145d3b2c11e51c99983a`, images `20261218_164617`
 
