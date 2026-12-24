@@ -137,7 +137,7 @@ services:
       - com.getarcaneapp.arcane.updater=false
     init: true
     healthcheck:
-      start_period: 0s
+      start_period: 10m
       test: /healthcheck.sh
       interval: 30s
       timeout: 30s
